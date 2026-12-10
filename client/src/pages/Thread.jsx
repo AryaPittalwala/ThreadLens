@@ -1,7 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import api from '../api/client.js'
 import CommentList from '../components/CommentList.jsx'
+
+const FLAIRS = ['General', 'Answer', 'Joke', 'Satire']
+const FILTERS = [
+  { id: 'all', label: 'All' },
+  { id: 'answers', label: 'Answers only' },
+  { id: 'no-jokes', label: 'Hide jokes & satire' },
+]
 
 function Thread({ user }) {
   const { id } = useParams()
@@ -10,10 +17,11 @@ function Thread({ user }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [body, setBody] = useState('')
+  const [flair, setFlair] = useState('General')
+  const [filter, setFilter] = useState('all')
   const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
-    setLoading(true)
     api
       .getPost(id)
       .then((data) => {
@@ -29,10 +37,12 @@ function Thread({ user }) {
     e.preventDefault()
     if (!body.trim()) return
     setSubmitting(true)
+    setError('')
     try {
       const created = await api.createComment(id, {
         body: body.trim(),
         author: user,
+        flair,
       })
       setComments((prev) => [...prev, created])
       setBody('')
@@ -42,6 +52,34 @@ function Thread({ user }) {
       setSubmitting(false)
     }
   }
+
+  async function handleVerify(commentId) {
+    setError('')
+    try {
+      const updated = await api.verifyComment(id, { commentId, author: user })
+      setPost(updated)
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  const visibleComments = useMemo(() => {
+    const filtered = comments.filter((c) => {
+      if (filter === 'answers') return c.flair === 'Answer'
+      if (filter === 'no-jokes') {
+        return c.flair !== 'Joke' && c.flair !== 'Satire'
+      }
+      return true
+    })
+
+    const verifiedId = post?.verifiedCommentId
+    if (!verifiedId) return filtered
+    return [...filtered].sort((a, b) => {
+      if (a._id === verifiedId) return -1
+      if (b._id === verifiedId) return 1
+      return 0
+    })
+  }, [comments, filter, post?.verifiedCommentId])
 
   if (loading) return <p className="muted">Loading thread...</p>
   if (error && !post) return <p className="error-text">{error}</p>
@@ -72,7 +110,17 @@ function Thread({ user }) {
           onChange={(e) => setBody(e.target.value)}
           required
         />
-        <div className="form-actions">
+        <div className="form-actions form-actions-between">
+          <label className="flair-picker">
+            <span>Flair:</span>
+            <select value={flair} onChange={(e) => setFlair(e.target.value)}>
+              {FLAIRS.map((f) => (
+                <option key={f} value={f}>
+                  {f}
+                </option>
+              ))}
+            </select>
+          </label>
           <button type="submit" disabled={submitting}>
             {submitting ? 'Sending...' : 'Reply'}
           </button>
@@ -80,8 +128,27 @@ function Thread({ user }) {
       </form>
 
       <section className="stack">
-        <h3>Comments ({comments.length})</h3>
-        <CommentList comments={comments} />
+        <div className="section-header">
+          <h3>Comments ({visibleComments.length})</h3>
+          <div className="filter-bar">
+            {FILTERS.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                className={`filter-btn ${filter === f.id ? 'active' : ''}`}
+                onClick={() => setFilter(f.id)}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <CommentList
+          comments={visibleComments}
+          verifiedCommentId={post.verifiedCommentId}
+          canVerify={post.author === user}
+          onVerify={handleVerify}
+        />
       </section>
     </div>
   )

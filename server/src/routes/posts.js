@@ -52,4 +52,36 @@ router.get('/:id', async (req, res) => {
   }
 })
 
+router.patch('/:id/verify', async (req, res) => {
+  try {
+    const { id } = req.params
+    const { commentId, author } = req.body
+    if (!mongoose.isValidObjectId(id) || !mongoose.isValidObjectId(commentId)) {
+      return res.status(400).json({ error: 'Invalid post or comment id' })
+    }
+
+    const post = await Post.findById(id)
+    if (!post) {
+      return res.status(404).json({ error: 'Post not found' })
+    }
+    if (post.author !== author) {
+      return res.status(403).json({ error: 'Only the post author can verify an answer' })
+    }
+
+    const comment = await Comment.findOne({ _id: commentId, postId: id })
+    if (!comment) {
+      return res.status(404).json({ error: 'Comment not found on this post' })
+    }
+    if (comment.flair !== 'Answer') {
+      return res.status(400).json({ error: 'Only Answer comments can be verified' })
+    }
+
+    post.verifiedCommentId = comment._id
+    await post.save()
+    res.json(post)
+  } catch (err) {
+    res.status(500).json({ error: err.message })
+  }
+})
+
 export default router

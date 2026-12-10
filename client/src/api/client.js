@@ -20,6 +20,11 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+  verifyComment: (postId, payload) =>
+    request(`/api/posts/${postId}/verify`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
 }
 
 export default api

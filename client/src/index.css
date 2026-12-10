@@ -166,10 +166,105 @@ button:disabled {
 .flair-tag {
   background: #e2e8f0;
   color: #334155;
-  padding: 0.1rem 0.5rem;
+  padding: 0.12rem 0.55rem;
   border-radius: 999px;
   font-size: 0.75rem;
   font-weight: 600;
+}
+
+.flair-answer {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.flair-joke {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.flair-satire {
+  background: #f3e8ff;
+  color: #6b21a8;
+}
+
+.flair-general {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.comment-verified {
+  border-color: #16a34a;
+  background: #f0fdf4;
+}
+
+.verified-badge {
+  background: #16a34a;
+  color: #ffffff;
+  padding: 0.12rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.comment-body {
+  margin: 0.5rem 0 0;
+  white-space: pre-wrap;
+}
+
+.form-actions-between {
+  justify-content: space-between;
+  align-items: center;
+}
+
+.flair-picker {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.section-header h3 {
+  margin: 0;
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.filter-btn {
+  background: #ffffff;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  padding: 0.3rem 0.65rem;
+  font-size: 0.85rem;
+}
+
+.filter-btn.active {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+}
+
+.btn-secondary {
+  background: #ffffff;
+  color: #166534;
+  border: 1px solid #16a34a;
+}
+
+.btn-sm {
+  padding: 0.2rem 0.55rem;
+  font-size: 0.78rem;
+  margin-left: auto;
 }
 
 .back-link {
