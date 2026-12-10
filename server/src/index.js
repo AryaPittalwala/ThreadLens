@@ -6,6 +6,7 @@ import { Server } from 'socket.io'
 import { connectDB } from './db.js'
 import commentsRouter from './routes/comments.js'
 import postsRouter from './routes/posts.js'
+import voiceRouter from './routes/voice.js'
 
 const app = express()
 const server = http.createServer(app)
@@ -58,6 +59,7 @@ app.get('/api/health', (_request, response) => {
 
 app.use('/api/posts', postsRouter)
 app.use('/api/posts', commentsRouter)
+app.use('/api/posts', voiceRouter)
 
 connectDB()
   .then(() => {

@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import api from '../api/client.js'
 import CommentList from '../components/CommentList.jsx'
 import LiveChat from '../components/LiveChat.jsx'
+import VoiceRoom from '../components/VoiceRoom.jsx'
 
 const FLAIRS = ['General', 'Answer', 'Joke', 'Satire']
 const FILTERS = [
@@ -155,7 +156,10 @@ function Thread({ user }) {
           </section>
         </div>
 
-        <LiveChat postId={id} user={user} />
+        <div className="stack">
+          <VoiceRoom postId={id} user={user} />
+          <LiveChat postId={id} user={user} />
+        </div>
       </div>
     </div>
   )

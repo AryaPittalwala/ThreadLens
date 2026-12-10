@@ -25,6 +25,11 @@ export const api = {
       method: 'PATCH',
       body: JSON.stringify(payload),
     }),
+  getVoiceToken: (postId, identity) =>
+    request(`/api/posts/${postId}/voice-token`, {
+      method: 'POST',
+      body: JSON.stringify({ identity }),
+    }),
 }
 
 export default api

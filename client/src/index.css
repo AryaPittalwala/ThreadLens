@@ -351,3 +351,39 @@ button:disabled {
   flex: 1;
   min-width: 0;
 }
+
+.voice-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.voice-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.voice-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.btn-leave {
+  background: #dc2626;
+}
+
+.voice-participants ul {
+  list-style: none;
+  padding: 0;
+  margin: 0.35rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.voice-participants li {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+}
