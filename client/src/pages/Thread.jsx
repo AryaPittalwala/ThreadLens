@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import api from '../api/client.js'
 import CommentList from '../components/CommentList.jsx'
+import LiveChat from '../components/LiveChat.jsx'
 
 const FLAIRS = ['General', 'Answer', 'Joke', 'Satire']
 const FILTERS = [
@@ -91,65 +92,71 @@ function Thread({ user }) {
         &larr; Back to feed
       </Link>
 
-      <article className="card">
-        <h2>{post.title}</h2>
-        <div className="meta-row muted">
-          <span>by {post.author}</span>
-          <span>{new Date(post.createdAt).toLocaleString()}</span>
-        </div>
-        <p className="post-body">{post.body}</p>
-      </article>
+      <div className="thread-layout">
+        <div className="stack">
+          <article className="card">
+            <h2>{post.title}</h2>
+            <div className="meta-row muted">
+              <span>by {post.author}</span>
+              <span>{new Date(post.createdAt).toLocaleString()}</span>
+            </div>
+            <p className="post-body">{post.body}</p>
+          </article>
 
-      <form className="card form-stack" onSubmit={handleAddComment}>
-        <h3>Add a Comment</h3>
-        {error && <p className="error-text">{error}</p>}
-        <textarea
-          rows={3}
-          placeholder="Write your comment..."
-          value={body}
-          onChange={(e) => setBody(e.target.value)}
-          required
-        />
-        <div className="form-actions form-actions-between">
-          <label className="flair-picker">
-            <span>Flair:</span>
-            <select value={flair} onChange={(e) => setFlair(e.target.value)}>
-              {FLAIRS.map((f) => (
-                <option key={f} value={f}>
-                  {f}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button type="submit" disabled={submitting}>
-            {submitting ? 'Sending...' : 'Reply'}
-          </button>
-        </div>
-      </form>
-
-      <section className="stack">
-        <div className="section-header">
-          <h3>Comments ({visibleComments.length})</h3>
-          <div className="filter-bar">
-            {FILTERS.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                className={`filter-btn ${filter === f.id ? 'active' : ''}`}
-                onClick={() => setFilter(f.id)}
-              >
-                {f.label}
+          <form className="card form-stack" onSubmit={handleAddComment}>
+            <h3>Add a Comment</h3>
+            {error && <p className="error-text">{error}</p>}
+            <textarea
+              rows={3}
+              placeholder="Write your comment..."
+              value={body}
+              onChange={(e) => setBody(e.target.value)}
+              required
+            />
+            <div className="form-actions form-actions-between">
+              <label className="flair-picker">
+                <span>Flair:</span>
+                <select value={flair} onChange={(e) => setFlair(e.target.value)}>
+                  {FLAIRS.map((f) => (
+                    <option key={f} value={f}>
+                      {f}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button type="submit" disabled={submitting}>
+                {submitting ? 'Sending...' : 'Reply'}
               </button>
-            ))}
-          </div>
+            </div>
+          </form>
+
+          <section className="stack">
+            <div className="section-header">
+              <h3>Comments ({visibleComments.length})</h3>
+              <div className="filter-bar">
+                {FILTERS.map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    className={`filter-btn ${filter === f.id ? 'active' : ''}`}
+                    onClick={() => setFilter(f.id)}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <CommentList
+              comments={visibleComments}
+              verifiedCommentId={post.verifiedCommentId}
+              canVerify={post.author === user}
+              onVerify={handleVerify}
+            />
+          </section>
         </div>
-        <CommentList
-          comments={visibleComments}
-          verifiedCommentId={post.verifiedCommentId}
-          canVerify={post.author === user}
-          onVerify={handleVerify}
-        />
-      </section>
+
+        <LiveChat postId={id} user={user} />
+      </div>
     </div>
   )
 }
