@@ -61,6 +61,15 @@ app.use('/api/posts', postsRouter)
 app.use('/api/posts', commentsRouter)
 app.use('/api/posts', voiceRouter)
 
+app.use('/api', (_req, res) => {
+  res.status(404).json({ error: 'API route not found' })
+})
+
+app.use((err, _req, res, _next) => {
+  console.error(err)
+  res.status(err.status || 500).json({ error: err.message || 'Internal server error' })
+})
+
 connectDB()
   .then(() => {
     console.log('Connected to MongoDB')

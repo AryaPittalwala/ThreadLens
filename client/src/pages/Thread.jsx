@@ -84,7 +84,16 @@ function Thread({ user }) {
   }, [comments, filter, post?.verifiedCommentId])
 
   if (loading) return <p className="muted">Loading thread...</p>
-  if (error && !post) return <p className="error-text">{error}</p>
+  if (error && !post) {
+    return (
+      <div className="stack">
+        <Link to="/" className="back-link">
+          &larr; Back to feed
+        </Link>
+        <p className="error-text">{error}</p>
+      </div>
+    )
+  }
   if (!post) return <p className="muted">Thread not found.</p>
 
   return (

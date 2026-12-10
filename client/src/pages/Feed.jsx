@@ -27,6 +27,9 @@ function Feed({ user }) {
 
       {loading && <p className="muted">Loading threads...</p>}
       {error && <p className="error-text">{error}</p>}
+      {!loading && !error && !posts.length && (
+        <p className="muted">No threads yet. Start the first one above.</p>
+      )}
 
       <ul className="post-list">
         {posts.map((post) => (
