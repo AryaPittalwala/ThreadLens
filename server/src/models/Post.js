@@ -12,6 +12,7 @@ const postSchema = new mongoose.Schema({
     default: 'general',
     index: true,
   },
+  imageUrl: { type: String, trim: true, default: '' },
   verifiedCommentId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Comment',

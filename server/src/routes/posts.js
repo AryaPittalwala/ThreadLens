@@ -43,7 +43,7 @@ router.get('/', async (req, res) => {
 
 router.post('/', async (req, res) => {
   try {
-    const { title, body, author, subreddit } = req.body
+    const { title, body, author, subreddit, imageUrl } = req.body
     if (!title?.trim() || !body?.trim() || !author?.trim()) {
       return res.status(400).json({ error: 'title, body, and author are required' })
     }
@@ -52,6 +52,7 @@ router.post('/', async (req, res) => {
       body,
       author,
       subreddit: normalizeSubreddit(subreddit),
+      imageUrl: imageUrl?.trim() || '',
     })
     res.status(201).json(post)
   } catch (err) {

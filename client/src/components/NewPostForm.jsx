@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react'
 
 const CUSTOM_OPTION = '__custom__'
 
-function NewPostForm({ author, activeSubreddit, subreddits, onSubmit }) {
+function NewPostForm({ author, activeSubreddit, subreddits, onSubmit, onCancel }) {
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
+  const [imageUrl, setImageUrl] = useState('')
   const [selected, setSelected] = useState(
     activeSubreddit && activeSubreddit !== 'all' ? activeSubreddit : 'general',
   )
@@ -32,10 +33,13 @@ function NewPostForm({ author, activeSubreddit, subreddits, onSubmit }) {
         body: body.trim(),
         author,
         subreddit: sub,
+        imageUrl: imageUrl.trim(),
       })
       setTitle('')
       setBody('')
+      setImageUrl('')
       setCustomSub('')
+      onCancel()
     } catch (err) {
       setError(err.message)
     } finally {
@@ -44,14 +48,31 @@ function NewPostForm({ author, activeSubreddit, subreddits, onSubmit }) {
   }
 
   return (
-    <form className="card form-stack" onSubmit={handleSubmit}>
-      <h3>Start a Thread</h3>
+    <form
+      className="card glass form-stack create-post-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="create-post-heading"
+      onSubmit={handleSubmit}
+    >
+      <div className="create-post-header">
+        <h3 id="create-post-heading">Create post</h3>
+        <button
+          type="button"
+          className="create-post-close"
+          aria-label="Close create post dialog"
+          onClick={onCancel}
+        >
+          &times;
+        </button>
+      </div>
       {error && <p className="error-text">{error}</p>}
       <div className="meta-row">
         <select
           value={selected}
           onChange={(e) => setSelected(e.target.value)}
           aria-label="Subreddit"
+          autoFocus
         >
           {subreddits.map((s) => (
             <option key={s.name} value={s.name}>
@@ -87,7 +108,16 @@ function NewPostForm({ author, activeSubreddit, subreddits, onSubmit }) {
         onChange={(e) => setBody(e.target.value)}
         required
       />
-      <div className="form-actions">
+      <input
+        type="url"
+        placeholder="Image URL (optional)"
+        value={imageUrl}
+        onChange={(e) => setImageUrl(e.target.value)}
+      />
+      <div className="form-actions create-post-actions">
+        <button type="button" className="btn-secondary" onClick={onCancel}>
+          Cancel
+        </button>
         <button type="submit" disabled={submitting}>
           {submitting ? 'Posting...' : 'Post Thread'}
         </button>

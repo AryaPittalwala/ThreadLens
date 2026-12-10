@@ -83,18 +83,26 @@ function Thread({ user }) {
     })
   }, [comments, filter, post?.verifiedCommentId])
 
-  if (loading) return <p className="muted">Loading thread...</p>
+  if (loading) {
+    return (
+      <div className="loading-skeleton glass-lite" role="status" aria-label="Loading thread">
+        <span className="skeleton-line skeleton-line-title" />
+        <span className="skeleton-line" />
+        <span className="skeleton-line skeleton-line-short" />
+      </div>
+    )
+  }
   if (error && !post) {
     return (
       <div className="stack">
         <Link to="/feed" className="back-link">
           &larr; Back to feed
         </Link>
-        <p className="error-text">{error}</p>
+        <p className="error-text error-state glass-lite">{error}</p>
       </div>
     )
   }
-  if (!post) return <p className="muted">Thread not found.</p>
+  if (!post) return <p className="muted empty-state glass-lite">Thread not found.</p>
 
   return (
     <div className="stack">
@@ -104,7 +112,7 @@ function Thread({ user }) {
 
       <div className="thread-layout">
         <div className="stack">
-          <article className="card">
+          <article className="card question-card glass-lite">
             <div className="meta-row">
               <span className="flair-tag">r/{post.subreddit || 'general'}</span>
               <span className="muted">by {post.author}</span>
@@ -112,6 +120,13 @@ function Thread({ user }) {
             </div>
             <h2>{post.title}</h2>
             <p className="post-body">{post.body}</p>
+            {post.imageUrl && (
+              <img
+                src={post.imageUrl}
+                alt={post.title}
+                className="post-image"
+              />
+            )}
           </article>
 
           <form className="card glass form-stack" onSubmit={handleAddComment}>
@@ -144,7 +159,7 @@ function Thread({ user }) {
           <section className="stack">
             <div className="section-header">
               <h3>Comments ({visibleComments.length})</h3>
-              <div className="filter-bar">
+              <div className="filter-bar filter-segmented glass" data-active={filter}>
                 {FILTERS.map((f) => (
                   <button
                     key={f.id}
