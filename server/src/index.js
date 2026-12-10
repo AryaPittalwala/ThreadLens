@@ -4,6 +4,7 @@ import cors from 'cors'
 import express from 'express'
 import { Server } from 'socket.io'
 import { connectDB } from './db.js'
+import ChatMessage from './models/ChatMessage.js'
 import authRouter from './routes/auth.js'
 import commentsRouter from './routes/comments.js'
 import postsRouter from './routes/posts.js'
@@ -14,13 +15,30 @@ const server = http.createServer(app)
 const io = new Server(server, { cors: { origin: '*' } })
 
 const MAX_CHAT_HISTORY = 50
-const chatHistory = new Map()
+
+function formatChatMsg(m) {
+  return {
+    id: String(m._id),
+    sender: m.sender,
+    text: m.text,
+    createdAt: m.createdAt instanceof Date ? m.createdAt.toISOString() : m.createdAt,
+  }
+}
 
 io.on('connection', (socket) => {
-  socket.on('join_room', (postId) => {
+  socket.on('join_room', async (postId) => {
     if (!postId) return
     socket.join(postId)
-    socket.emit('chat_history', chatHistory.get(postId) ?? [])
+    try {
+      const recent = await ChatMessage.find({ postId })
+        .sort({ createdAt: -1 })
+        .limit(MAX_CHAT_HISTORY)
+        .lean()
+      socket.emit('chat_history', recent.reverse().map(formatChatMsg))
+    } catch (err) {
+      console.error('Failed to load chat history:', err)
+      socket.emit('chat_history', [])
+    }
   })
 
   socket.on('leave_room', (postId) => {
@@ -28,26 +46,21 @@ io.on('connection', (socket) => {
     socket.leave(postId)
   })
 
-  socket.on('chat_message', ({ postId, sender, text }) => {
+  socket.on('chat_message', async ({ postId, sender, text }) => {
     const cleanText = text?.trim()
     const cleanSender = sender?.trim()
     if (!postId || !cleanText || !cleanSender) return
 
-    const message = {
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      sender: cleanSender,
-      text: cleanText,
-      createdAt: new Date().toISOString(),
+    try {
+      const saved = await ChatMessage.create({
+        postId,
+        sender: cleanSender,
+        text: cleanText,
+      })
+      io.to(postId).emit('chat_message', formatChatMsg(saved))
+    } catch (err) {
+      console.error('Failed to save chat message:', err)
     }
-
-    const list = chatHistory.get(postId) ?? []
-    list.push(message)
-    if (list.length > MAX_CHAT_HISTORY) {
-      list.splice(0, list.length - MAX_CHAT_HISTORY)
-    }
-    chatHistory.set(postId, list)
-
-    io.to(postId).emit('chat_message', message)
   })
 })
 
