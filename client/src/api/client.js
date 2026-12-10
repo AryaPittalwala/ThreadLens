@@ -11,6 +11,16 @@ async function request(path, options = {}) {
 }
 
 export const api = {
+  register: (payload) =>
+    request('/api/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  login: (payload) =>
+    request('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
   getPosts: () => request('/api/posts'),
   createPost: (payload) =>
     request('/api/posts', { method: 'POST', body: JSON.stringify(payload) }),

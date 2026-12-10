@@ -1,33 +1,103 @@
-export const DUMMY_USERS = ['Alice', 'Bob', 'Charlie', 'Dana']
+import { useState } from 'react'
+import api from '../api/client.js'
+
 const STORAGE_KEY = 'threadlens_user'
 
 export function getStoredUser() {
-  const saved = sessionStorage.getItem(STORAGE_KEY)
-  return DUMMY_USERS.includes(saved) ? saved : DUMMY_USERS[0]
+  return sessionStorage.getItem(STORAGE_KEY) || ''
 }
 
 export function setStoredUser(user) {
-  sessionStorage.setItem(STORAGE_KEY, user)
+  if (user) {
+    sessionStorage.setItem(STORAGE_KEY, user)
+  } else {
+    sessionStorage.removeItem(STORAGE_KEY)
+  }
+}
+
+export function AuthCard({ onAuth }) {
+  const [mode, setMode] = useState('login')
+  const [username, setUsername] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+
+  async function handleSubmit(e) {
+    e.preventDefault()
+    setError('')
+    setSubmitting(true)
+    try {
+      const fn = mode === 'login' ? api.login : api.register
+      const data = await fn({ username: username.trim(), password })
+      setStoredUser(data.username)
+      onAuth(data.username)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <form
+      className="card form-stack"
+      style={{ maxWidth: 400, margin: '2rem auto' }}
+      onSubmit={handleSubmit}
+    >
+      <h3>{mode === 'login' ? 'Sign In' : 'Create Account'}</h3>
+      {error && <p className="error-text">{error}</p>}
+      <input
+        type="text"
+        placeholder="Username"
+        value={username}
+        onChange={(e) => setUsername(e.target.value)}
+        required
+      />
+      <input
+        type="password"
+        placeholder="Password (min 4 chars)"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+        minLength={4}
+        required
+      />
+      <div className="form-actions form-actions-between">
+        <button
+          type="button"
+          className="filter-btn"
+          onClick={() => {
+            setMode(mode === 'login' ? 'register' : 'login')
+            setError('')
+          }}
+        >
+          {mode === 'login' ? 'Need an account? Register' : 'Have an account? Login'}
+        </button>
+        <button type="submit" disabled={submitting}>
+          {submitting ? 'Please wait...' : mode === 'login' ? 'Login' : 'Register'}
+        </button>
+      </div>
+    </form>
+  )
 }
 
 function UserSelect({ user, onChange }) {
+  if (!user) return null
   return (
-    <label className="user-select">
-      <span>Acting as:</span>
-      <select
-        value={user}
-        onChange={(e) => {
-          setStoredUser(e.target.value)
-          onChange(e.target.value)
+    <div className="user-select">
+      <span>
+        Signed in as <strong>{user}</strong>
+      </span>
+      <button
+        type="button"
+        className="filter-btn"
+        onClick={() => {
+          setStoredUser('')
+          onChange('')
         }}
       >
-        {DUMMY_USERS.map((name) => (
-          <option key={name} value={name}>
-            {name}
-          </option>
-        ))}
-      </select>
-    </label>
+        Logout
+      </button>
+    </div>
   )
 }
 

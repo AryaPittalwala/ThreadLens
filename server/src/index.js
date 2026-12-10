@@ -4,6 +4,7 @@ import cors from 'cors'
 import express from 'express'
 import { Server } from 'socket.io'
 import { connectDB } from './db.js'
+import authRouter from './routes/auth.js'
 import commentsRouter from './routes/comments.js'
 import postsRouter from './routes/posts.js'
 import voiceRouter from './routes/voice.js'
@@ -57,6 +58,7 @@ app.get('/api/health', (_request, response) => {
   response.json({ status: 'ok' })
 })
 
+app.use('/api/auth', authRouter)
 app.use('/api/posts', postsRouter)
 app.use('/api/posts', commentsRouter)
 app.use('/api/posts', voiceRouter)
