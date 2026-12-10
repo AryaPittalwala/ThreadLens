@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 
-const COLORS = ['#FF6A13', '#FFB020', '#C2480A', '#FFD2B0']
+const COLORS = ['#FF6A13', '#FF8A3D', '#FFB020', '#FFD2B0']
 
 function Confetti3D() {
   const hostRef = useRef(null)
@@ -11,7 +11,7 @@ function Confetti3D() {
     if (!host) return undefined
 
     const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true })
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25))
     renderer.setSize(window.innerWidth, window.innerHeight)
     host.appendChild(renderer.domElement)
 
@@ -24,17 +24,12 @@ function Confetti3D() {
     )
     camera.position.z = 12
 
-    scene.add(new THREE.AmbientLight(0xffffff, 1.6))
-    const light = new THREE.DirectionalLight(0xffffff, 2)
-    light.position.set(-4, 8, 10)
-    scene.add(light)
-
-    const count = window.innerWidth < 800 ? 80 : 180
+    const count = window.innerWidth < 800 ? 40 : 90
     const geometry = new THREE.PlaneGeometry(0.18, 0.3)
-    const material = new THREE.MeshLambertMaterial({
+    const material = new THREE.MeshBasicMaterial({
       side: THREE.DoubleSide,
       transparent: true,
-      opacity: 0.78,
+      opacity: 0.76,
     })
     const pieces = new THREE.InstancedMesh(geometry, material, count)
     const transform = new THREE.Object3D()
@@ -43,10 +38,13 @@ function Confetti3D() {
     let halfWidth = halfHeight * camera.aspect
 
     for (let i = 0; i < count; i += 1) {
+      const spawnX = Math.random() * 2 - 1
       particles.push({
-        x: (Math.random() * 2 - 1) * halfWidth,
+        x: spawnX * halfWidth,
         y: (Math.random() * 2 - 1) * halfHeight,
         z: -8 + Math.random() * 12,
+        spawnX,
+        spawnOffset: Math.random() * 2,
         fall: 0.18 + Math.random() * 0.34,
         tumbleX: (Math.random() - 0.5) * 1.5,
         tumbleY: (Math.random() - 0.5) * 1.5,
@@ -71,13 +69,14 @@ function Confetti3D() {
     let mouseY = 0
     let cameraX = 0
     let cameraY = 0
+    let heroVisible = true
 
     function resize() {
       camera.aspect = window.innerWidth / window.innerHeight
       camera.updateProjectionMatrix()
       halfHeight = 12 * Math.tan((Math.PI * 60) / 360)
       halfWidth = halfHeight * camera.aspect
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25))
       renderer.setSize(window.innerWidth, window.innerHeight)
     }
 
@@ -91,17 +90,18 @@ function Confetti3D() {
       previousTime = time
       elapsed += delta
 
-      cameraX += (mouseX * 0.32 - cameraX) * 0.025
-      cameraY += (-mouseY * 0.2 - cameraY) * 0.025
+      cameraX += (mouseX * 0.32 - cameraX) * 0.04
+      cameraY += (-mouseY * 0.2 - cameraY) * 0.04
       camera.position.x = cameraX
       camera.position.y = cameraY
       camera.lookAt(0, 0, 0)
 
-      particles.forEach((particle, index) => {
+      for (let i = 0; i < count; i += 1) {
+        const particle = particles[i]
         particle.y -= particle.fall * delta
         if (particle.y < -halfHeight - 0.5) {
-          particle.y = halfHeight + 0.5 + Math.random() * 2
-          particle.x = (Math.random() * 2 - 1) * halfWidth
+          particle.y = halfHeight + 0.5 + particle.spawnOffset
+          particle.x = particle.spawnX * halfWidth
         }
 
         transform.position.set(
@@ -115,23 +115,46 @@ function Confetti3D() {
           elapsed * particle.tumbleZ,
         )
         transform.updateMatrix()
-        pieces.setMatrixAt(index, transform.matrix)
-      })
+        pieces.setMatrixAt(i, transform.matrix)
+      }
 
       pieces.instanceMatrix.needsUpdate = true
       renderer.render(scene, camera)
-      if (!reducedMotion) {
+      if (!reducedMotion && heroVisible) {
         animationFrame = window.requestAnimationFrame(renderFrame)
+      } else {
+        animationFrame = 0
       }
+    }
+
+    const hero = document.querySelector('.landing-hero')
+    let observer
+    if (hero && 'IntersectionObserver' in window) {
+      heroVisible = false
+      observer = new IntersectionObserver(([entry]) => {
+        heroVisible = entry.isIntersecting
+        if (reducedMotion) return
+        if (!heroVisible) {
+          window.cancelAnimationFrame(animationFrame)
+          animationFrame = 0
+        } else if (!animationFrame) {
+          animationFrame = window.requestAnimationFrame(renderFrame)
+        }
+      })
+      observer.observe(hero)
     }
 
     window.addEventListener('resize', resize)
     if (!reducedMotion) window.addEventListener('mousemove', trackPointer)
-    renderFrame(0)
-    if (!reducedMotion) animationFrame = window.requestAnimationFrame(renderFrame)
+    if (reducedMotion) {
+      renderFrame(0)
+    } else if (heroVisible) {
+      animationFrame = window.requestAnimationFrame(renderFrame)
+    }
 
     return () => {
       window.cancelAnimationFrame(animationFrame)
+      observer?.disconnect()
       window.removeEventListener('resize', resize)
       window.removeEventListener('mousemove', trackPointer)
       geometry.dispose()

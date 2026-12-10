@@ -21,11 +21,29 @@ function VoiceControls({ onLeave }) {
   return (
     <div className="voice-controls">
       <div className="voice-actions">
-        <button type="button" onClick={toggleMute}>
-          {isMicrophoneEnabled ? 'Mute' : 'Unmute'}
+        <button
+          type="button"
+          className="icon-button"
+          aria-label={isMicrophoneEnabled ? 'Mute microphone' : 'Unmute microphone'}
+          title={isMicrophoneEnabled ? 'Mute microphone' : 'Unmute microphone'}
+          onClick={toggleMute}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z" />
+            <path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v3m-4 0h8" />
+            {!isMicrophoneEnabled && <path d="m4 4 16 16" />}
+          </svg>
         </button>
-        <button type="button" className="btn-leave" onClick={onLeave}>
-          Leave Voice
+        <button
+          type="button"
+          className="icon-button btn-leave"
+          aria-label="Leave audio room"
+          title="Leave audio room"
+          onClick={onLeave}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10 17l5-5-5-5m5 5H3m18 7V5a2 2 0 0 0-2-2h-6" />
+          </svg>
         </button>
       </div>
       <div className="voice-participants">
@@ -35,7 +53,15 @@ function VoiceControls({ onLeave }) {
         <ul>
           {participants.map((p) => (
             <li key={p.sid || p.identity}>
-              <span>{p.identity}</span>
+              <span className="voice-participant-identity">
+                <span
+                  className={`voice-avatar ${p.isSpeaking ? 'is-speaking' : ''}`}
+                  aria-hidden="true"
+                >
+                  {p.identity.charAt(0).toUpperCase()}
+                </span>
+                {p.identity}
+              </span>
               <span className="muted">
                 {p.isMicrophoneEnabled ? 'mic on' : 'muted'}
               </span>

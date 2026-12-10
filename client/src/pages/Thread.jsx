@@ -5,7 +5,16 @@ import CommentList from '../components/CommentList.jsx'
 import LiveChat from '../components/LiveChat.jsx'
 import VoiceRoom from '../components/VoiceRoom.jsx'
 
-const FLAIRS = ['General', 'Answer', 'Joke', 'Satire']
+const FLAIRS = [
+  'General',
+  'Answer',
+  'Discussion',
+  'Advice',
+  'Resource',
+  'Rant',
+  'Joke',
+  'Satire',
+]
 const FILTERS = [
   { id: 'all', label: 'All' },
   { id: 'answers', label: 'Answers only' },
@@ -53,6 +62,17 @@ function Thread({ user }) {
     } finally {
       setSubmitting(false)
     }
+  }
+
+  async function handleReply(parentId, replyBody, replyFlair) {
+    setError('')
+    const created = await api.createComment(id, {
+      parentId,
+      body: replyBody,
+      author: user,
+      flair: replyFlair,
+    })
+    setComments((prev) => [...prev, created])
   }
 
   async function handleVerify(commentId) {
@@ -177,6 +197,7 @@ function Thread({ user }) {
               verifiedCommentId={post.verifiedCommentId}
               canVerify={post.author === user}
               onVerify={handleVerify}
+              onReply={handleReply}
             />
           </section>
         </div>

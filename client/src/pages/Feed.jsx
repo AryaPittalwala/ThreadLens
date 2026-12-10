@@ -123,14 +123,14 @@ function Feed({ user }) {
                 </Link>
               </div>
               <p className="post-excerpt">{post.body}</p>
-            {post.imageUrl && (
-              <img
-                src={post.imageUrl}
-                alt={post.title}
-                className="post-image"
-                loading="lazy"
-              />
-            )}
+              {post.imageUrl && (
+                <img
+                  src={post.imageUrl}
+                  alt={post.title}
+                  className="post-image"
+                  loading="lazy"
+                />
+              )}
               <div className="meta-row muted">
                 <span>by {post.author}</span>
                 <span>{post.commentCount ?? 0} comments</span>

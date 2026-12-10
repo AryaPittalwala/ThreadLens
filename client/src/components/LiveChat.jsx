@@ -61,10 +61,15 @@ function LiveChat({ postId, user }) {
 
       <div className="chat-messages">
         {!messages.length && (
-          <p className="muted chat-empty">No messages yet. Say hi!</p>
+          <p className="muted chat-empty empty-state glass-lite">
+            No messages yet. Say hi!
+          </p>
         )}
         {messages.map((m) => (
-          <div key={m.id} className="chat-msg">
+          <div
+            key={m.id}
+            className={`chat-msg glass-lite ${m.sender === user ? 'chat-msg-own' : ''}`}
+          >
             <div className="meta-row">
               <strong>{m.sender}</strong>
               <span className="muted">

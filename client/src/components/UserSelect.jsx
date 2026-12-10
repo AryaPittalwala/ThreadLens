@@ -40,7 +40,7 @@ export function AuthCard({ onAuth }) {
 
   return (
     <form
-      className="card form-stack"
+      className="card glass form-stack"
       style={{ maxWidth: 400, margin: '2rem auto' }}
       onSubmit={handleSubmit}
     >
@@ -64,7 +64,7 @@ export function AuthCard({ onAuth }) {
       <div className="form-actions form-actions-between">
         <button
           type="button"
-          className="filter-btn"
+          className="filter-btn glass-lite"
           onClick={() => {
             setMode(mode === 'login' ? 'register' : 'login')
             setError('')
@@ -89,7 +89,7 @@ function UserSelect({ user, onChange }) {
       </span>
       <button
         type="button"
-        className="filter-btn"
+        className="filter-btn glass-lite"
         onClick={() => {
           setStoredUser('')
           onChange('')
