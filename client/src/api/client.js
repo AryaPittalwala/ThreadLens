@@ -1,3 +1,25 @@
-const apiClient = {}
+async function request(path, options = {}) {
+  const res = await fetch(path, {
+    headers: { 'Content-Type': 'application/json', ...options.headers },
+    ...options,
+  })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) {
+    throw new Error(data.error || `Request failed (${res.status})`)
+  }
+  return data
+}
 
-export default apiClient
+export const api = {
+  getPosts: () => request('/api/posts'),
+  createPost: (payload) =>
+    request('/api/posts', { method: 'POST', body: JSON.stringify(payload) }),
+  getPost: (id) => request(`/api/posts/${id}`),
+  createComment: (postId, payload) =>
+    request(`/api/posts/${postId}/comments`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+}
+
+export default api

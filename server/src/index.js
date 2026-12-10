@@ -2,6 +2,8 @@ import 'dotenv/config'
 import cors from 'cors'
 import express from 'express'
 import { connectDB } from './db.js'
+import commentsRouter from './routes/comments.js'
+import postsRouter from './routes/posts.js'
 
 const app = express()
 
@@ -11,6 +13,9 @@ app.use(express.json())
 app.get('/api/health', (_request, response) => {
   response.json({ status: 'ok' })
 })
+
+app.use('/api/posts', postsRouter)
+app.use('/api/posts', commentsRouter)
 
 connectDB()
   .then(() => {
