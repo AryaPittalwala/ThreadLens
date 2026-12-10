@@ -6,6 +6,7 @@ import Post from './models/Post.js'
 
 const SEED_POSTS = [
   {
+    subreddit: 'reactjs',
     title: 'Why does my React useEffect run twice in development?',
     body: 'I noticed API calls firing twice on mount even with an empty dependency array. Is my component broken?',
     author: 'Alice',
@@ -28,6 +29,7 @@ const SEED_POSTS = [
     ],
   },
   {
+    subreddit: 'webdev',
     title: 'Best way to center a div in 2026?',
     body: 'Still seeing 10 different CSS tricks online. What is the cleanest modern default?',
     author: 'Bob',
@@ -45,6 +47,7 @@ const SEED_POSTS = [
     ],
   },
   {
+    subreddit: 'databases',
     title: 'MongoDB Atlas vs local mongod for hackathon demos?',
     body: 'Our team is presenting live tomorrow on hotel Wi-Fi. Should we stick to cloud or run locally?',
     author: 'Charlie',
@@ -67,6 +70,7 @@ const SEED_POSTS = [
     ],
   },
   {
+    subreddit: 'webdev',
     title: 'Should I put JWTs in localStorage or httpOnly cookies?',
     body: 'Building a small SaaS app and getting conflicting advice on where to store auth tokens.',
     author: 'Dana',
@@ -84,6 +88,7 @@ const SEED_POSTS = [
     ],
   },
   {
+    subreddit: 'reactjs',
     title: 'Vite proxy for WebSockets keeps dropping on reload',
     body: 'Socket.IO works on port 4000 directly, but fails when routed through Vite dev server.',
     author: 'Alice',
@@ -101,6 +106,7 @@ const SEED_POSTS = [
     ],
   },
   {
+    subreddit: 'career',
     title: 'How do you politely tell a PM a 2-week feature takes 2 months?',
     body: 'Scope grew from a CSV export to a full real-time BI dashboard overnight.',
     author: 'Bob',
@@ -118,6 +124,7 @@ const SEED_POSTS = [
     ],
   },
   {
+    subreddit: 'databases',
     title: 'PostgreSQL vs MongoDB for a Reddit-style thread app?',
     body: 'Posts have nested or flat comments and occasional metadata updates. Which fits better?',
     author: 'Dana',
@@ -135,6 +142,7 @@ const SEED_POSTS = [
     ],
   },
   {
+    subreddit: 'career',
     title: 'Keyboard shortcut to close all tabs except the current one?',
     body: 'I have 94 StackOverflow tabs open and my laptop fan sounds like a jet engine.',
     author: 'Charlie',
@@ -163,6 +171,7 @@ async function seed() {
     const item = SEED_POSTS[i]
     const postTime = new Date(now - (SEED_POSTS.length - i) * 3600_000)
     const post = await Post.create({
+      subreddit: item.subreddit,
       title: item.title,
       body: item.body,
       author: item.author,

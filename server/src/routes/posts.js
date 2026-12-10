@@ -5,10 +5,29 @@ import Post from '../models/Post.js'
 
 const router = Router()
 
-router.get('/', async (_req, res) => {
+function normalizeSubreddit(raw) {
+  const cleaned = (raw || 'general').trim().replace(/^r\//i, '').toLowerCase()
+  return cleaned || 'general'
+}
+
+router.get('/subreddits', async (_req, res) => {
   try {
+    const rows = await Post.aggregate([
+      { $group: { _id: '$subreddit', count: { $sum: 1 } } },
+      { $sort: { _id: 1 } },
+    ])
+    res.json(rows.map((r) => ({ name: r._id || 'general', count: r.count })))
+  } catch (err) {
+    res.status(500).json({ error: err.message })
+  }
+})
+
+router.get('/', async (req, res) => {
+  try {
+    const sub = req.query.subreddit?.trim().replace(/^r\//i, '').toLowerCase()
+    const filter = sub && sub !== 'all' ? { subreddit: sub } : {}
     const [posts, counts] = await Promise.all([
-      Post.find().sort({ createdAt: -1 }).lean(),
+      Post.find(filter).sort({ createdAt: -1 }).lean(),
       Comment.aggregate([{ $group: { _id: '$postId', count: { $sum: 1 } } }]),
     ])
     const countMap = new Map(counts.map((c) => [String(c._id), c.count]))
@@ -24,11 +43,16 @@ router.get('/', async (_req, res) => {
 
 router.post('/', async (req, res) => {
   try {
-    const { title, body, author } = req.body
+    const { title, body, author, subreddit } = req.body
     if (!title?.trim() || !body?.trim() || !author?.trim()) {
       return res.status(400).json({ error: 'title, body, and author are required' })
     }
-    const post = await Post.create({ title, body, author })
+    const post = await Post.create({
+      title,
+      body,
+      author,
+      subreddit: normalizeSubreddit(subreddit),
+    })
     res.status(201).json(post)
   } catch (err) {
     res.status(500).json({ error: err.message })

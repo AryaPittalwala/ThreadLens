@@ -21,7 +21,13 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
-  getPosts: () => request('/api/posts'),
+  getSubreddits: () => request('/api/posts/subreddits'),
+  getPosts: (subreddit) =>
+    request(
+      subreddit && subreddit !== 'all'
+        ? `/api/posts?subreddit=${encodeURIComponent(subreddit)}`
+        : '/api/posts',
+    ),
   createPost: (payload) =>
     request('/api/posts', { method: 'POST', body: JSON.stringify(payload) }),
   getPost: (id) => request(`/api/posts/${id}`),

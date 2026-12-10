@@ -84,7 +84,7 @@ function VoiceRoom({ postId, user }) {
   }
 
   return (
-    <section className="card voice-panel">
+    <section className="card glass voice-panel">
       <div className="chat-header">
         <h3>Audio Room</h3>
         <span className={`status-dot ${joined ? 'online' : ''}`}>

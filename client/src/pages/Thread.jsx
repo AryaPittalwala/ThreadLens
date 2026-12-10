@@ -87,7 +87,7 @@ function Thread({ user }) {
   if (error && !post) {
     return (
       <div className="stack">
-        <Link to="/" className="back-link">
+        <Link to="/feed" className="back-link">
           &larr; Back to feed
         </Link>
         <p className="error-text">{error}</p>
@@ -98,22 +98,23 @@ function Thread({ user }) {
 
   return (
     <div className="stack">
-      <Link to="/" className="back-link">
+      <Link to="/feed" className="back-link">
         &larr; Back to feed
       </Link>
 
       <div className="thread-layout">
         <div className="stack">
           <article className="card">
-            <h2>{post.title}</h2>
-            <div className="meta-row muted">
-              <span>by {post.author}</span>
-              <span>{new Date(post.createdAt).toLocaleString()}</span>
+            <div className="meta-row">
+              <span className="flair-tag">r/{post.subreddit || 'general'}</span>
+              <span className="muted">by {post.author}</span>
+              <span className="muted">{new Date(post.createdAt).toLocaleString()}</span>
             </div>
+            <h2>{post.title}</h2>
             <p className="post-body">{post.body}</p>
           </article>
 
-          <form className="card form-stack" onSubmit={handleAddComment}>
+          <form className="card glass form-stack" onSubmit={handleAddComment}>
             <h3>Add a Comment</h3>
             {error && <p className="error-text">{error}</p>}
             <textarea

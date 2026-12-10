@@ -51,7 +51,7 @@ function LiveChat({ postId, user }) {
   }
 
   return (
-    <aside className="card chat-panel">
+    <aside className="card glass chat-panel">
       <div className="chat-header">
         <h3>Live Chat</h3>
         <span className={`status-dot ${connected ? 'online' : ''}`}>
