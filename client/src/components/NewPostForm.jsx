@@ -1,23 +1,29 @@
 import { useEffect, useState } from 'react'
 
+const CUSTOM_OPTION = '__custom__'
+
 function NewPostForm({ author, activeSubreddit, subreddits, onSubmit }) {
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
-  const [subreddit, setSubreddit] = useState(
+  const [selected, setSelected] = useState(
     activeSubreddit && activeSubreddit !== 'all' ? activeSubreddit : 'general',
   )
+  const [customSub, setCustomSub] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
 
   useEffect(() => {
     if (activeSubreddit && activeSubreddit !== 'all') {
-      setSubreddit(activeSubreddit)
+      setSelected(activeSubreddit)
+    } else if (subreddits.length && selected === 'general') {
+      setSelected(subreddits[0].name)
     }
-  }, [activeSubreddit])
+  }, [activeSubreddit, subreddits])
 
   async function handleSubmit(e) {
     e.preventDefault()
-    if (!title.trim() || !body.trim()) return
+    const sub = (selected === CUSTOM_OPTION ? customSub : selected).trim()
+    if (!title.trim() || !body.trim() || !sub) return
     setSubmitting(true)
     setError('')
     try {
@@ -25,10 +31,11 @@ function NewPostForm({ author, activeSubreddit, subreddits, onSubmit }) {
         title: title.trim(),
         body: body.trim(),
         author,
-        subreddit: subreddit.trim() || 'general',
+        subreddit: sub,
       })
       setTitle('')
       setBody('')
+      setCustomSub('')
     } catch (err) {
       setError(err.message)
     } finally {
@@ -40,19 +47,32 @@ function NewPostForm({ author, activeSubreddit, subreddits, onSubmit }) {
     <form className="card form-stack" onSubmit={handleSubmit}>
       <h3>Start a Thread</h3>
       {error && <p className="error-text">{error}</p>}
-      <input
-        type="text"
-        placeholder="Subreddit (e.g. reactjs, webdev, databases)"
-        list="subreddit-suggestions"
-        value={subreddit}
-        onChange={(e) => setSubreddit(e.target.value)}
-        required
-      />
-      <datalist id="subreddit-suggestions">
-        {subreddits.map((s) => (
-          <option key={s.name} value={s.name} />
-        ))}
-      </datalist>
+      <div className="meta-row">
+        <select
+          value={selected}
+          onChange={(e) => setSelected(e.target.value)}
+          aria-label="Subreddit"
+        >
+          {subreddits.map((s) => (
+            <option key={s.name} value={s.name}>
+              r/{s.name}
+            </option>
+          ))}
+          {!subreddits.some((s) => s.name === 'general') && (
+            <option value="general">r/general</option>
+          )}
+          <option value={CUSTOM_OPTION}>+ Create new subreddit...</option>
+        </select>
+        {selected === CUSTOM_OPTION && (
+          <input
+            type="text"
+            placeholder="New subreddit name (e.g. typescript)"
+            value={customSub}
+            onChange={(e) => setCustomSub(e.target.value)}
+            required
+          />
+        )}
+      </div>
       <input
         type="text"
         placeholder="Post title"
